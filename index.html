@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>H2-fit telecom tower map</title>
+<style>
+ html,body{height:100%;margin:0;background:#0e3a53;color:#fff;font:15px/1.5 "Segoe UI","Microsoft YaHei",Arial,sans-serif}
+ #gate{height:100%;display:flex;align-items:center;justify-content:center}
+ form{width:340px;padding:28px 30px;background:#fff;color:#1c2733;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+ h1{font-size:17px;margin:0 0 4px;color:#0e3a53} p{margin:0 0 14px;font-size:13px;color:#5b6b7a}
+ input{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid #b9c4cf;border-radius:4px}
+ button{margin-top:12px;width:100%;font:inherit;font-weight:600;padding:9px;border:0;border-radius:4px;background:#0e3a53;color:#fff;cursor:pointer}
+ #msg{min-height:20px;margin-top:10px;font-size:13px;color:#a12a14}
+</style></head><body>
+<div id="gate"><form id="f"><h1>H2-fit telecom tower map</h1>
+<p>请输入访问密码 · Enter the access password · Saisir le mot de passe</p>
+<input id="pw" type="password" autocomplete="current-password" autofocus>
+<button id="go">打开 · Open · Ouvrir</button><div id="msg"></div></form></div>
+<script>
+(() => {   // own scope: the decrypted page declares its own globals
+const SALT = "gziMfuoGZ/o+kFNWnioU1g==", IV = "MxyjezZ+Nwbkmwaz", ROUNDS = 600000, SRC = "map.94b634c6c4.bin";
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function unlock(pw) {
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(SALT), iterations: ROUNDS, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  if (!window.__ct) window.__ct = await (await fetch(SRC)).arrayBuffer();
+  const gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(IV) }, key, window.__ct);
+  return await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+const msg = document.getElementById('msg');
+async function attempt(pw, quiet) {
+  msg.style.color = '#5b6b7a'; msg.textContent = '解密中 · Decrypting · Déchiffrement…';
+  try {
+    const html = await unlock(pw);
+    try { sessionStorage.setItem('h2map_pw', pw); } catch (e) {}
+    document.open(); document.write(html); document.close();
+  } catch (e) {
+    try { sessionStorage.removeItem('h2map_pw'); } catch (e2) {}
+    msg.style.color = '#a12a14'; msg.textContent = quiet ? '' : '密码不正确 · Wrong password · Mot de passe incorrect';
+  }
+}
+document.getElementById('f').addEventListener('submit', ev => { ev.preventDefault(); attempt(document.getElementById('pw').value, false); });
+let saved = null; try { saved = sessionStorage.getItem('h2map_pw'); } catch (e) {}
+if (saved) attempt(saved, true);     // language switch reloads the page: do not ask again in the same tab
+})();
+</script></body></html>
