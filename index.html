@@ -16,7 +16,7 @@
 <button id="go">打开 · Open · Ouvrir</button><div id="msg"></div></form></div>
 <script>
 (() => {   // own scope: the decrypted page declares its own globals
-const SALT = "gziMfuoGZ/o+kFNWnioU1g==", IV = "MxyjezZ+Nwbkmwaz", ROUNDS = 600000, SRC = "map.94b634c6c4.bin";
+const SALT = "MnPv7ZZX74vTAl0Uf05aRw==", IV = "AQ16zYdaqk3Oqujm", ROUNDS = 600000, SRC = "map.25b178a5d1.bin";
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 async function unlock(pw) {
   const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
